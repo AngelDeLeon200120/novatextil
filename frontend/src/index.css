@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  @apply bg-gray-50 text-gray-900;
+  /* Evita el "rebote" de scroll y zoom accidental en pantallas táctiles */
+  overscroll-behavior: none;
+}
+
+/* Botones táctiles grandes para uso rápido en móvil (POS) */
+.btn-touch {
+  @apply min-h-[48px] px-4 rounded-xl font-medium active:scale-95 transition-transform;
+}
