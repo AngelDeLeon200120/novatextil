@@ -28,7 +28,7 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
       <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h1 className="mb-1 text-xl font-bold text-brand-700">Telas</h1>
+        <h1 className="mb-1 text-xl font-bold text-brand-700">Novatextil</h1>
         <p className="mb-6 text-sm text-gray-500">Inicia sesión para continuar</p>
 
         <label className="mb-3 block text-sm">

@@ -15,7 +15,7 @@ export default function TopNav() {
 
   return (
     <header className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 md:px-6">
-      <h1 className="text-lg font-bold text-brand-700">Telas</h1>
+      <h1 className="text-lg font-bold text-brand-700">Novatextil</h1>
 
       <nav className="hidden gap-6 md:flex">
         {items.map((item) => (

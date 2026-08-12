@@ -1,6 +1,6 @@
 {
-  "name": "Telas POS - Inventario y Ventas",
-  "short_name": "Telas POS",
+  "name": "Novatextil - Inventario y Ventas",
+  "short_name": "Novatextil",
   "description": "Sistema de inventario y punto de venta para negocio de telas",
   "start_url": "/",
   "scope": "/",

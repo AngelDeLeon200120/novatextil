@@ -15,7 +15,7 @@ function generarReporteVentas({ res, filtros, ventas, inventario }) {
   doc.pipe(res);
 
   // --- Encabezado ---
-  doc.fontSize(18).text('Reporte de Ventas - Telas', { align: 'center' });
+  doc.fontSize(18).text('Reporte de Ventas - Novatextil', { align: 'center' });
   doc.moveDown(0.3);
   doc.fontSize(10).fillColor('#555')
     .text(`Generado: ${new Date().toLocaleString()}`, { align: 'center' });
