@@ -81,7 +81,7 @@ async function obtener(req, res, next) {
 // {
 //   cliente_nombre?: string,
 //   metodo_pago?: 'efectivo' | 'tarjeta' | 'transferencia',
-//   items: [{ producto_id: number, cantidad_yardas: number }]
+//   items: [{ producto_id: number, cantidad_yardas: number, tipo_precio?: 'normal' | 'mayor' }]
 // }
 //
 // Usa una transacción SQL para garantizar que el descuento de inventario
@@ -97,6 +97,9 @@ async function crear(req, res, next) {
     if (!item.producto_id || !item.cantidad_yardas || item.cantidad_yardas <= 0) {
       return next(new HttpError(400, 'Cada item requiere producto_id y cantidad_yardas > 0'));
     }
+    if (item.tipo_precio && !['normal', 'mayor'].includes(item.tipo_precio)) {
+      return next(new HttpError(400, 'tipo_precio debe ser "normal" o "mayor"'));
+    }
   }
 
   const connection = await pool.getConnection();
@@ -110,7 +113,7 @@ async function crear(req, res, next) {
       // Bloquea la fila del producto hasta el commit para evitar condiciones de carrera
       // si dos ventas del mismo producto se procesan al mismo tiempo.
       const [productoRows] = await connection.query(
-        'SELECT id, nombre, cantidad_yardas, precio_venta_yarda FROM productos_telas WHERE id = ? AND activo = 1 FOR UPDATE',
+        'SELECT id, nombre, cantidad_yardas, precio_venta_yarda, precio_venta_mayor FROM productos_telas WHERE id = ? AND activo = 1 FOR UPDATE',
         [item.producto_id]
       );
 
@@ -126,7 +129,14 @@ async function crear(req, res, next) {
         );
       }
 
-      const precioUnitario = Number(producto.precio_venta_yarda);
+      const tipoPrecio = item.tipo_precio === 'mayor' ? 'mayor' : 'normal';
+      if (tipoPrecio === 'mayor' && producto.precio_venta_mayor == null) {
+        throw new HttpError(400, `"${producto.nombre}" no tiene precio por mayor configurado`);
+      }
+
+      const precioUnitario = tipoPrecio === 'mayor'
+        ? Number(producto.precio_venta_mayor)
+        : Number(producto.precio_venta_yarda);
       const subtotal = Number((precioUnitario * Number(item.cantidad_yardas)).toFixed(2));
       total += subtotal;
 
@@ -134,6 +144,7 @@ async function crear(req, res, next) {
         producto_id: producto.id,
         cantidad_yardas: item.cantidad_yardas,
         precio_unitario: precioUnitario,
+        tipo_precio: tipoPrecio,
         subtotal,
       });
 
@@ -153,9 +164,9 @@ async function crear(req, res, next) {
 
     for (const linea of lineasDetalle) {
       await connection.query(
-        `INSERT INTO detalle_ventas (venta_id, producto_id, cantidad_yardas, precio_unitario, subtotal)
-         VALUES (?, ?, ?, ?, ?)`,
-        [ventaId, linea.producto_id, linea.cantidad_yardas, linea.precio_unitario, linea.subtotal]
+        `INSERT INTO detalle_ventas (venta_id, producto_id, cantidad_yardas, precio_unitario, tipo_precio, subtotal)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [ventaId, linea.producto_id, linea.cantidad_yardas, linea.precio_unitario, linea.tipo_precio, linea.subtotal]
       );
     }
 

@@ -20,6 +20,7 @@ CREATE TABLE productos_telas (
   cantidad_yardas     DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   costo_yarda         DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   precio_venta_yarda  DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  precio_venta_mayor  DECIMAL(10,2) DEFAULT NULL,       -- opcional: precio para ventas al por mayor
   stock_minimo        DECIMAL(10,2) NOT NULL DEFAULT 5.00,
   activo              TINYINT(1)   NOT NULL DEFAULT 1,
   creado_en           TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -59,6 +60,7 @@ CREATE TABLE detalle_ventas (
   producto_id       INT UNSIGNED NOT NULL,
   cantidad_yardas   DECIMAL(10,2) NOT NULL,
   precio_unitario   DECIMAL(10,2) NOT NULL,
+  tipo_precio       ENUM('normal','mayor') NOT NULL DEFAULT 'normal',
   subtotal          DECIMAL(10,2) NOT NULL,
   CONSTRAINT fk_detalle_venta
     FOREIGN KEY (venta_id) REFERENCES ventas (id)
@@ -101,6 +103,7 @@ SELECT
   (p.cantidad_yardas <= p.stock_minimo)                AS stock_bajo,
   p.costo_yarda,
   p.precio_venta_yarda,
+  p.precio_venta_mayor,
   COALESCE(SUM(dv.cantidad_yardas), 0)                 AS total_vendido_yardas,
   COALESCE(SUM(dv.subtotal), 0)                        AS total_vendido_monto
 FROM productos_telas p

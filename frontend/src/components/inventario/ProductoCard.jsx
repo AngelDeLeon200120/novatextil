@@ -26,6 +26,12 @@ export default function ProductoCard({ producto, onEditar, onAjustarStock }) {
         <Metrica label="Precio/yd" valor={`L. ${Number(producto.precio_venta_yarda).toFixed(2)}`} />
       </div>
 
+      {producto.precio_venta_mayor != null && (
+        <p className="mt-2 text-center text-xs text-gray-500">
+          Por mayor: <span className="font-medium text-gray-700">L. {Number(producto.precio_venta_mayor).toFixed(2)}/yd</span>
+        </p>
+      )}
+
       <div className="mt-3 flex gap-2">
         <button onClick={() => onAjustarStock(producto)} className="btn-touch flex-1 border border-gray-300 text-sm text-gray-700">
           Ajustar stock

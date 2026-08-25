@@ -11,7 +11,14 @@ export default function Carrito({ items, onQuitar }) {
       {items.map((item, i) => (
         <div key={i} className="flex items-center justify-between border-b border-gray-100 p-3 last:border-b-0">
           <div>
-            <p className="text-sm font-medium text-gray-900">{item.nombre}</p>
+            <p className="text-sm font-medium text-gray-900">
+              {item.nombre}
+              {item.tipo_precio === 'mayor' && (
+                <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-600">
+                  por mayor
+                </span>
+              )}
+            </p>
             <p className="text-xs text-gray-500">
               {item.cantidad_yardas.toFixed(2)} yd × L. {item.precio_venta_yarda.toFixed(2)}
             </p>

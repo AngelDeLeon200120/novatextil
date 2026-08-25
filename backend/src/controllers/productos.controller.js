@@ -39,6 +39,7 @@ async function crear(req, res, next) {
       cantidad_yardas = 0,
       costo_yarda,
       precio_venta_yarda,
+      precio_venta_mayor,
       stock_minimo = 5,
     } = req.body;
 
@@ -48,9 +49,9 @@ async function crear(req, res, next) {
 
     const [result] = await pool.query(
       `INSERT INTO productos_telas
-        (codigo, nombre, tipo, color, cantidad_yardas, costo_yarda, precio_venta_yarda, stock_minimo)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [codigo, nombre, tipo, color || null, cantidad_yardas, costo_yarda, precio_venta_yarda, stock_minimo]
+        (codigo, nombre, tipo, color, cantidad_yardas, costo_yarda, precio_venta_yarda, precio_venta_mayor, stock_minimo)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [codigo, nombre, tipo, color || null, cantidad_yardas, costo_yarda, precio_venta_yarda, precio_venta_mayor || null, stock_minimo]
     );
 
     const [rows] = await pool.query('SELECT * FROM productos_telas WHERE id = ?', [result.insertId]);
@@ -66,7 +67,7 @@ async function crear(req, res, next) {
 // PUT /api/productos/:id
 async function actualizar(req, res, next) {
   try {
-    const { nombre, tipo, color, costo_yarda, precio_venta_yarda, stock_minimo, activo } = req.body;
+    const { nombre, tipo, color, costo_yarda, precio_venta_yarda, precio_venta_mayor, stock_minimo, activo } = req.body;
 
     const [result] = await pool.query(
       `UPDATE productos_telas SET
@@ -75,10 +76,11 @@ async function actualizar(req, res, next) {
         color = ?,
         costo_yarda = COALESCE(?, costo_yarda),
         precio_venta_yarda = COALESCE(?, precio_venta_yarda),
+        precio_venta_mayor = ?,
         stock_minimo = COALESCE(?, stock_minimo),
         activo = COALESCE(?, activo)
        WHERE id = ?`,
-      [nombre, tipo, color, costo_yarda, precio_venta_yarda, stock_minimo, activo, req.params.id]
+      [nombre, tipo, color, costo_yarda, precio_venta_yarda, precio_venta_mayor || null, stock_minimo, activo, req.params.id]
     );
 
     if (result.affectedRows === 0) throw new HttpError(404, 'Tela no encontrada');

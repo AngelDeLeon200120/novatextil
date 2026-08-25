@@ -8,6 +8,7 @@ const VACIO = {
   cantidad_yardas: '',
   costo_yarda: '',
   precio_venta_yarda: '',
+  precio_venta_mayor: '',
   stock_minimo: '5',
 };
 
@@ -26,6 +27,7 @@ export default function ProductoForm({ productoInicial, onGuardar, onCancelar })
         cantidad_yardas: String(productoInicial.stock_actual ?? productoInicial.cantidad_yardas ?? ''),
         costo_yarda: String(productoInicial.costo_yarda),
         precio_venta_yarda: String(productoInicial.precio_venta_yarda),
+        precio_venta_mayor: productoInicial.precio_venta_mayor != null ? String(productoInicial.precio_venta_mayor) : '',
         stock_minimo: String(productoInicial.stock_minimo ?? '5'),
       });
     } else {
@@ -45,6 +47,7 @@ export default function ProductoForm({ productoInicial, onGuardar, onCancelar })
       cantidad_yardas: Number(form.cantidad_yardas) || 0,
       costo_yarda: Number(form.costo_yarda) || 0,
       precio_venta_yarda: Number(form.precio_venta_yarda) || 0,
+      precio_venta_mayor: form.precio_venta_mayor === '' ? null : Number(form.precio_venta_mayor),
       stock_minimo: Number(form.stock_minimo) || 0,
     });
   };
@@ -83,7 +86,7 @@ export default function ProductoForm({ productoInicial, onGuardar, onCancelar })
             required
           />
           <Campo
-            label="Precio venta / yarda"
+            label="Precio normal / yarda"
             name="precio_venta_yarda"
             value={form.precio_venta_yarda}
             onChange={handleChange}
@@ -91,6 +94,16 @@ export default function ProductoForm({ productoInicial, onGuardar, onCancelar })
             step="0.01"
             min="0"
             required
+          />
+          <Campo
+            label="Precio por mayor / yarda"
+            name="precio_venta_mayor"
+            value={form.precio_venta_mayor}
+            onChange={handleChange}
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="Opcional"
           />
           <Campo
             label="Stock mínimo"

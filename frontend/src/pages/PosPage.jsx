@@ -45,15 +45,19 @@ export default function PosPage() {
     );
   }, [productos, busqueda]);
 
-  const agregarAlCarrito = (cantidad) => {
+  const agregarAlCarrito = (cantidad, tipoPrecio) => {
+    const precioUnitario = tipoPrecio === 'mayor'
+      ? Number(seleccionado.precio_venta_mayor)
+      : Number(seleccionado.precio_venta_yarda);
     setCarrito((prev) => [
       ...prev,
       {
         producto_id: seleccionado.id,
         nombre: seleccionado.nombre,
         cantidad_yardas: cantidad,
-        precio_venta_yarda: Number(seleccionado.precio_venta_yarda),
-        subtotal: Number((cantidad * seleccionado.precio_venta_yarda).toFixed(2)),
+        precio_venta_yarda: precioUnitario,
+        tipo_precio: tipoPrecio,
+        subtotal: Number((cantidad * precioUnitario).toFixed(2)),
       },
     ]);
     setSeleccionado(null);
@@ -71,7 +75,11 @@ export default function PosPage() {
       await registrarVenta({
         cliente_nombre: cliente || undefined,
         metodo_pago: metodoPago,
-        items: carrito.map((item) => ({ producto_id: item.producto_id, cantidad_yardas: item.cantidad_yardas })),
+        items: carrito.map((item) => ({
+          producto_id: item.producto_id,
+          cantidad_yardas: item.cantidad_yardas,
+          tipo_precio: item.tipo_precio,
+        })),
       });
       setCarrito([]);
       setCliente('');
