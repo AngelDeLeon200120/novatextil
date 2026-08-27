@@ -2,6 +2,16 @@ import { useEffect, useState } from 'react';
 import FiltrosReporte from '../components/reportes/FiltrosReporte.jsx';
 import { listarProductos } from '../api/productos.js';
 import { listarVentas, anularVenta } from '../api/ventas.js';
+
+// Decodifica "nombre::tipo::color||nombre2::tipo2::color2" (ver ventas.controller.js)
+// en una lista de { nombre, tipo, color } para mostrar tipo/color bajo cada tela.
+function parseTelasDetalle(telasDetalle) {
+  if (!telasDetalle) return [];
+  return telasDetalle.split('||').filter(Boolean).map((entrada) => {
+    const [nombre, tipo, color] = entrada.split('::');
+    return { nombre, tipo, color };
+  });
+}
 import { descargarReporteVentasPdf } from '../api/reportes.js';
 
 export default function ReportesPage() {
@@ -96,8 +106,13 @@ export default function ReportesPage() {
             <div key={v.id} className="flex items-center justify-between gap-3 p-3">
               <div className="min-w-0">
                 <p className="text-sm font-medium">{new Date(v.fecha_venta).toLocaleString()}</p>
-                <p className="truncate text-sm text-gray-700">{v.telas}</p>
-                <p className="text-xs text-gray-500">{v.cliente_nombre || 'Sin cliente'} · {v.metodo_pago}</p>
+                {parseTelasDetalle(v.telas_detalle).map((t, i) => (
+                  <div key={i}>
+                    <p className="truncate text-sm text-gray-700">{t.nombre}</p>
+                    <p className="truncate text-xs text-gray-400">{t.tipo}{t.color ? ` · ${t.color}` : ''}</p>
+                  </div>
+                ))}
+                <p className="mt-0.5 text-xs text-gray-500">{v.cliente_nombre || 'Sin cliente'} · {v.metodo_pago}</p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <span className="font-semibold text-gray-900">L. {Number(v.total).toFixed(2)}</span>

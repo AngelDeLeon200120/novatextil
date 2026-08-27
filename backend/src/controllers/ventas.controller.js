@@ -3,8 +3,10 @@ const HttpError = require('../utils/httpError');
 
 // GET /api/ventas?desde=YYYY-MM-DD&hasta=YYYY-MM-DD&producto_id=123
 // Histórico de ventas con filtro opcional por rango de fechas y/o tela.
-// Incluye "telas": los nombres de las telas vendidas en cada venta (para
-// mostrarlas en la lista sin tener que abrir el detalle de cada una).
+// Incluye "telas": los nombres de las telas vendidas en cada venta, y
+// "telas_detalle": lo mismo pero con tipo y color, codificado como
+// "nombre::tipo::color" por tela separadas por "||" (para mostrar el
+// detalle en la lista sin tener que abrir cada venta ni depender de JSON).
 async function listar(req, res, next) {
   try {
     const { desde, hasta, producto_id } = req.query;
@@ -26,7 +28,9 @@ async function listar(req, res, next) {
 
     const [rows] = await pool.query(
       `SELECT v.id, v.fecha_venta, v.cliente_nombre, v.metodo_pago, v.total,
-              GROUP_CONCAT(DISTINCT p.nombre ORDER BY p.nombre SEPARATOR ', ') AS telas
+              GROUP_CONCAT(DISTINCT p.nombre ORDER BY p.nombre SEPARATOR ', ') AS telas,
+              GROUP_CONCAT(DISTINCT CONCAT(p.nombre, '::', p.tipo, '::', COALESCE(p.color, ''))
+                           ORDER BY p.nombre SEPARATOR '||') AS telas_detalle
        FROM ventas v
        JOIN detalle_ventas dv ON dv.venta_id = v.id
        JOIN productos_telas p ON p.id = dv.producto_id
