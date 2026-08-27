@@ -50,7 +50,9 @@ export default function FiltrosReporte({ filtros, onChange, productos }) {
         <select value={filtros.producto_id} onChange={handle('producto_id')} className="w-full rounded-lg border border-gray-300 px-3 py-2">
           <option value="">Todas las telas</option>
           {productos.map((p) => (
-            <option key={p.id} value={p.id}>{p.nombre}</option>
+            <option key={p.id} value={p.id}>
+              {p.nombre} — {p.tipo}{p.color ? ` · ${p.color}` : ''} ({p.codigo})
+            </option>
           ))}
         </select>
       </label>

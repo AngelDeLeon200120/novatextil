@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import FiltrosReporte from '../components/reportes/FiltrosReporte.jsx';
 import { listarProductos } from '../api/productos.js';
-import { listarVentas } from '../api/ventas.js';
+import { listarVentas, anularVenta } from '../api/ventas.js';
 import { descargarReporteVentasPdf } from '../api/reportes.js';
 
 export default function ReportesPage() {
@@ -9,19 +9,45 @@ export default function ReportesPage() {
   const [ventas, setVentas] = useState([]);
   const [filtros, setFiltros] = useState({ desde: '', hasta: '', producto_id: '' });
   const [descargando, setDescargando] = useState(false);
+  const [anulando, setAnulando] = useState(null); // id de la venta que se está anulando
   const [error, setError] = useState('');
+
+  const cargarVentas = () =>
+    listarVentas({
+      desde: filtros.desde || undefined,
+      hasta: filtros.hasta || undefined,
+      producto_id: filtros.producto_id || undefined,
+    }).then(setVentas);
 
   useEffect(() => {
     listarProductos().then(setProductos);
   }, []);
 
   useEffect(() => {
-    listarVentas({
-      desde: filtros.desde || undefined,
-      hasta: filtros.hasta || undefined,
-      producto_id: filtros.producto_id || undefined,
-    }).then(setVentas);
+    cargarVentas();
   }, [filtros.desde, filtros.hasta, filtros.producto_id]);
+
+  // Anular repone el inventario de esa venta y la saca de los reportes.
+  // Es la forma segura de "corregir" una venta mal registrada (precio o
+  // cantidad equivocados): se anula la incorrecta y se vuelve a registrar
+  // bien desde el POS, sin dejar el inventario ni los totales inconsistentes.
+  const handleAnular = async (venta) => {
+    const confirmado = window.confirm(
+      `¿Anular esta venta de L. ${Number(venta.total).toFixed(2)} (${new Date(venta.fecha_venta).toLocaleString()})?\n\nEsto repone el inventario vendido y la venta ya no contará en los reportes.`
+    );
+    if (!confirmado) return;
+
+    setAnulando(venta.id);
+    setError('');
+    try {
+      await anularVenta(venta.id);
+      await cargarVentas();
+    } catch (err) {
+      setError(err.response?.data?.error || 'No se pudo anular la venta');
+    } finally {
+      setAnulando(null);
+    }
+  };
 
   const totalPeriodo = ventas.reduce((acc, v) => acc + Number(v.total), 0);
 
@@ -73,7 +99,16 @@ export default function ReportesPage() {
                 <p className="truncate text-sm text-gray-700">{v.telas}</p>
                 <p className="text-xs text-gray-500">{v.cliente_nombre || 'Sin cliente'} · {v.metodo_pago}</p>
               </div>
-              <span className="shrink-0 font-semibold text-gray-900">L. {Number(v.total).toFixed(2)}</span>
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                <span className="font-semibold text-gray-900">L. {Number(v.total).toFixed(2)}</span>
+                <button
+                  onClick={() => handleAnular(v)}
+                  disabled={anulando === v.id}
+                  className="text-xs font-medium text-red-500 hover:text-red-700 disabled:opacity-50"
+                >
+                  {anulando === v.id ? 'Anulando...' : 'Anular'}
+                </button>
+              </div>
             </div>
           ))}
           {ventas.length === 0 && <p className="p-4 text-center text-sm text-gray-400">Sin ventas en este rango</p>}
