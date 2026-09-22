@@ -1,6 +1,9 @@
 // Tarjeta de tela para la vista de inventario. Muestra stock, vendido y alerta de stock bajo.
 export default function ProductoCard({ producto, onEditar, onAjustarStock }) {
   const bajo = Boolean(producto.stock_bajo);
+  const costo = Number(producto.costo_yarda);
+  const ganancia = Number(producto.precio_venta_yarda) - costo;
+  const margen = costo > 0 ? (ganancia / costo) * 100 : null;
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
@@ -31,6 +34,12 @@ export default function ProductoCard({ producto, onEditar, onAjustarStock }) {
           Por mayor: <span className="font-medium text-gray-700">L. {Number(producto.precio_venta_mayor).toFixed(2)}/yd</span>
         </p>
       )}
+
+      <p className="mt-2 text-center text-xs text-gray-500">
+        Ganancia: <span className={`font-medium ${ganancia >= 0 ? 'text-green-700' : 'text-red-600'}`}>
+          L. {ganancia.toFixed(2)}/yd{margen != null ? ` (${margen.toFixed(0)}%)` : ''}
+        </span>
+      </p>
 
       <div className="mt-3 flex gap-2">
         <button onClick={() => onAjustarStock(producto)} className="btn-touch flex-1 border border-gray-300 text-sm text-gray-700">

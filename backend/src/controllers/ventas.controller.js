@@ -7,6 +7,9 @@ const HttpError = require('../utils/httpError');
 // "telas_detalle": lo mismo pero con tipo y color, codificado como
 // "nombre::tipo::color" por tela separadas por "||" (para mostrar el
 // detalle en la lista sin tener que abrir cada venta ni depender de JSON).
+// También incluye "costo": el costo de las yardas vendidas en esa venta,
+// usando el costo_yarda ACTUAL de cada tela (no se guarda el costo
+// histórico al momento de la venta), útil para estimar la ganancia.
 async function listar(req, res, next) {
   try {
     const { desde, hasta, producto_id } = req.query;
@@ -28,6 +31,7 @@ async function listar(req, res, next) {
 
     const [rows] = await pool.query(
       `SELECT v.id, v.fecha_venta, v.cliente_nombre, v.metodo_pago, v.total,
+              SUM(dv.cantidad_yardas * p.costo_yarda) AS costo,
               GROUP_CONCAT(DISTINCT p.nombre ORDER BY p.nombre SEPARATOR ', ') AS telas,
               GROUP_CONCAT(DISTINCT CONCAT(p.nombre, '::', p.tipo, '::', COALESCE(p.color, ''))
                            ORDER BY p.nombre SEPARATOR '||') AS telas_detalle

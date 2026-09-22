@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import FiltrosReporte from '../components/reportes/FiltrosReporte.jsx';
 import { listarProductos } from '../api/productos.js';
 import { listarVentas, anularVenta } from '../api/ventas.js';
+import { descargarReporteVentasPdf } from '../api/reportes.js';
 
 // Decodifica "nombre::tipo::color||nombre2::tipo2::color2" (ver ventas.controller.js)
 // en una lista de { nombre, tipo, color } para mostrar tipo/color bajo cada tela.
@@ -12,7 +13,6 @@ function parseTelasDetalle(telasDetalle) {
     return { nombre, tipo, color };
   });
 }
-import { descargarReporteVentasPdf } from '../api/reportes.js';
 
 export default function ReportesPage() {
   const [productos, setProductos] = useState([]);
@@ -60,6 +60,10 @@ export default function ReportesPage() {
   };
 
   const totalPeriodo = ventas.reduce((acc, v) => acc + Number(v.total), 0);
+  // "costo" viene del backend usando el costo_yarda actual de cada tela
+  // (no se guarda el costo histórico al momento de cada venta).
+  const costoPeriodo = ventas.reduce((acc, v) => acc + Number(v.costo || 0), 0);
+  const gananciaPeriodo = totalPeriodo - costoPeriodo;
 
   const handleDescargar = async () => {
     setDescargando(true);
@@ -83,10 +87,19 @@ export default function ReportesPage() {
 
       <FiltrosReporte filtros={filtros} onChange={setFiltros} productos={productos} />
 
-      <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4">
-        <p className="text-sm text-gray-500">Ventas en el período seleccionado</p>
-        <p className="text-2xl font-bold text-brand-700">L. {totalPeriodo.toFixed(2)}</p>
-        <p className="text-sm text-gray-500">{ventas.length} ventas</p>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="rounded-xl border border-gray-200 bg-white p-4">
+          <p className="text-sm text-gray-500">Ventas del período</p>
+          <p className="text-2xl font-bold text-brand-700">L. {totalPeriodo.toFixed(2)}</p>
+          <p className="text-sm text-gray-500">{ventas.length} ventas</p>
+        </div>
+        <div className="rounded-xl border border-gray-200 bg-white p-4">
+          <p className="text-sm text-gray-500">Ganancia estimada</p>
+          <p className={`text-2xl font-bold ${gananciaPeriodo >= 0 ? 'text-green-700' : 'text-red-600'}`}>
+            L. {gananciaPeriodo.toFixed(2)}
+          </p>
+          <p className="text-sm text-gray-500">Costo: L. {costoPeriodo.toFixed(2)}</p>
+        </div>
       </div>
 
       {error && <p className="mt-3 rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
